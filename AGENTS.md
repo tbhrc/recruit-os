@@ -73,8 +73,17 @@ Before making major repo changes, read in this order:
 3. `BRD.md`
 4. `task.md`
 5. `CLAUDE.md`
-6. `CHANGELOG.md`
-7. any task-specific file being edited
+6. `GEMINI.md`
+7. `CHANGELOG.md`
+8. any task-specific file being edited
+
+### 3.1 Mirror-file rule
+`AGENTS.md` is the source of truth for agent working rules.
+`CLAUDE.md` and `GEMINI.md` must mirror it automatically via:
+- `python scripts/sync-agent-mirrors.py`
+
+Do not manually maintain conflicting guidance across these files.
+If `AGENTS.md` changes, re-run the sync script before commit.
 
 If the task is about ATS reuse, also read:
 - `open-source-ats.md`
@@ -124,10 +133,14 @@ At minimum, update whichever file is affected:
 - `plan.md` — architecture and implementation shape
 - `BRD.md` — business requirements
 - `task.md` — work sequencing and execution list
-- `CLAUDE.md` — coding-agent instructions
+- `AGENTS.md` — source of truth for agent instructions
+- `CLAUDE.md` — generated mirror for Claude-oriented tooling
+- `GEMINI.md` — generated mirror for Gemini-oriented tooling
 - `CHANGELOG.md` — permanent change record
 - `open-source-ats.md` — ATS reuse/fork/buy analysis
 - `openclaw-mini-alt.md` — platform alternative analysis
+
+If `AGENTS.md` changes, regenerate `CLAUDE.md` and `GEMINI.md` before commit.
 
 If deeper design work appears, create docs under `docs/` rather than stuffing everything into chat.
 
@@ -190,8 +203,9 @@ If asked to change this repo:
 1. read the governing docs first
 2. make the smallest coherent set of changes that solves the task
 3. update `CHANGELOG.md`
-4. bump the patch version by `0.0.1`
-5. commit the change
-6. push if remote workflow is available and appropriate
+4. if `AGENTS.md` changed, run `python scripts/sync-agent-mirrors.py`
+5. bump the patch version by `0.0.1`
+6. commit the change
+7. push if remote workflow is available and appropriate
 
 That is the default operating standard for this repository.

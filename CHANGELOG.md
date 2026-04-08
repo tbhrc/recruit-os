@@ -17,7 +17,19 @@ This changelog follows a simplified **Keep a Changelog** style:
 - `Removed`
 
 ## Current version
-**0.0.2**
+**0.0.3**
+
+---
+
+## [0.0.3] - 2026-04-08
+
+### Added
+- Added `scripts/sync-agent-mirrors.py` to auto-generate `CLAUDE.md` and `GEMINI.md` from `AGENTS.md`
+- Added generated `GEMINI.md` mirror file
+
+### Changed
+- Converted `CLAUDE.md` into a generated mirror of `AGENTS.md`
+- Updated `AGENTS.md` to declare mirror-file rules and require sync before commit when agent rules change
 
 ---
 

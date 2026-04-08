@@ -1,236 +1,221 @@
 # CLAUDE.md
 
-This file tells coding agents how to work in this repo.
+> AUTO-GENERATED FILE. DO NOT EDIT DIRECTLY.
+> Source of truth: `AGENTS.md`
+> To refresh this file, run: `python scripts/sync-agent-mirrors.py`
 
-## Current status
-- This repo is still **planning-first**, not implementation-ready yet.
-- The main architecture direction lives in:
-  - `plan.md`
-  - `BRD.md`
-  - `task.md`
-  - `open-source-ats.md`
-- No build/lint/test commands are defined yet because the implementation scaffold does not exist yet.
-- The folder is now a **real git repo** and changes should be committed cleanly.
-- Repo governance now also depends on:
-  - `AGENTS.md`
-  - `CHANGELOG.md`
+This file mirrors `AGENTS.md` for Claude Code.
 
 ---
 
-## What this repo is actually building
+# AGENTS.md
+
+This file defines how coding agents and documentation agents must work inside this repository.
+
+If you touch this repo, follow this file.
+
+---
+
+## 1. What this repo is
 
 This repo is for **Recruit-OS**:
-- an **OpenClaw-native recruitment operating system**
-- with **owned workflow state**
-- **owned Postgres-backed data truth**
-- an **owned candidate portal**
-- **specialist bounded AI workers**
-- **human approvals for sensitive actions**
-- a **staged transition away from Manatal**
+- an OpenClaw-native recruitment operating system
+- with owned workflow state
+- owned Postgres-backed truth
+- an owned candidate portal
+- bounded specialist AI workers
+- approval-gated sensitive actions
+- staged transition away from Manatal
 
 This is **not**:
-- a prompt-only agent swarm
-- a chatbot with ATS features stapled on
-- an ERP customization project
-- a system where chat context is treated as state
+- a generic chatbot project
+- a prompt-only multi-agent playground
+- an ERP customization repo
+- a place where chat context becomes system state
 
 ---
 
-## Hard architectural rules
+## 2. Core architecture rules
 
-## 1) Database is truth
-State must live in structured records.
-Do not design around prompt memory, chat continuity, or agent-local memory.
+### 2.1 Database is truth
+All operational truth must live in structured records.
+Do not use prompts, chats, or agent memory as the system of record.
 
-## 2) Workflow engine controls stage movement
-AI workers can:
+### 2.2 Workflow controls state
+Agents may:
 - extract
 - draft
 - score
 - summarize
 
-AI workers cannot:
-- freely mutate workflow state
+Agents may **not**:
+- freely move records through workflow stages
 - bypass approvals
 - invent missing facts
+- write uncontrolled state directly into core records
 
-## 3) Candidates and applications are separate
-Do **not** permanently tie a person to one vacancy.
-
-Use:
+### 2.3 Candidate and application are separate
+Never collapse these into one record.
 - `Candidate` = person record
-- `Application` = relationship between candidate and vacancy
+- `Application` = candidate-to-vacancy relationship
 
-## 4) Human approvals stay in the loop
-The following must remain approval-gated:
+### 2.4 Human approvals stay mandatory
+Approval gates remain required for:
 - JD publication
 - candidate submission
 - salary discussion actions
 - sensitive rejection
 - scoring/rule changes
-- any equivalent high-risk action
+- equivalent high-risk actions
 
-## 5) Portal ownership matters
-The owned jobs/apply portal is a major part of the strategy.
-Do not assume Manatal-hosted career pages remain the long-term front door.
-
-## 6) Transitional realism matters
-Manatal is the **current** operational truth.
-Do not design a fantasy instant cutover.
-Design for coexistence, sync, reconciliation, and staged migration.
+### 2.5 Transitional realism is mandatory
+Manatal is current operational truth during transition.
+Do not design fake instant-cutover architecture.
+Design for coexistence, sync, reconciliation, and phased migration.
 
 ---
 
-## Current target system shape
+## 3. File reading order for agents
 
-## Main layers
-1. **Portal layer**
-   - jobs list
-   - job detail
-   - apply flow
-   - candidate account/profile
-   - my applications
+Before making major repo changes, read in this order:
+1. `AGENTS.md`
+2. `plan.md`
+3. `BRD.md`
+4. `task.md`
+5. `CLAUDE.md`
+6. `GEMINI.md`
+7. `CHANGELOG.md`
+8. any task-specific file being edited
 
-2. **Internal application layer**
-   - recruiter dashboard
-   - admin dashboard
-   - approval queues
-   - pipeline views
-   - entity detail pages
-   - reporting
+### 3.1 Mirror-file rule
+`AGENTS.md` is the source of truth for agent working rules.
+`CLAUDE.md` and `GEMINI.md` must mirror it automatically via:
+- `python scripts/sync-agent-mirrors.py`
 
-3. **Workflow/control layer**
-   - state transitions
-   - retries
-   - timers
-   - escalations
-   - task creation
-   - approvals
+Do not manually maintain conflicting guidance across these files.
+If `AGENTS.md` changes, re-run the sync script before commit.
 
-4. **AI worker layer**
-   - vacancy intake extraction
-   - JD generation
-   - candidate matching/scoring
-   - submission pack generation
+If the task is about ATS reuse, also read:
+- `open-source-ats.md`
 
-5. **Data/integration layer**
-   - PostgreSQL
-   - object storage
-   - audit log
-   - evidence store
-   - Manatal adapter
-   - Microsoft 365 adapter later
+If the task is about OpenClaw/platform alternatives, also read:
+- `openclaw-mini-alt.md`
 
 ---
 
-## Suggested implementation direction
+## 4. Changelog and versioning rules
 
-Unless repo docs are updated later, the current preferred direction is roughly:
-- **frontend:** Next.js
-- **backend/services:** TypeScript
-- **validation:** Zod
-- **database:** PostgreSQL
-- **workflow:** Inngest or Temporal
-- **storage:** S3-compatible object storage
-- **auth:** Auth.js or equivalent
+### 4.1 Mandatory changelog discipline
+Every meaningful repo change must be recorded in `CHANGELOG.md`.
+No silent doc rewrites.
+No stealth architecture changes.
 
-This is a direction, not a locked decision.
-If you change a major architecture choice, document why.
+### 4.2 Versioning rule
+This repo uses a strict lightweight patch sequence:
+- start at `0.0.1`
+- bump by **`0.0.1` every committed change set**
 
----
+Examples:
+- `0.0.1` → `0.0.2`
+- `0.0.2` → `0.0.3`
+- `0.0.3` → `0.0.4`
 
-## OSS ATS reuse guidance
+### 4.3 What counts as a change set
+One coherent commit/update may use one version entry, even if several related files changed.
+Do not create fake version bumps for trivial noise.
+Do not skip version bumps for real changes.
 
-Do not assume we must build every ATS capability from zero.
-The repo already contains `open-source-ats.md`, which identifies current strongest candidates:
-- **Reqcore** — strongest modern ATS candidate
-- **Vidur** — strong portal/plugin-era contender
-- **OpenCATS** — strongest legacy ATS reference
-- **EazyRecruit** — useful broader recruiting workflow reference
-
-### How to treat existing OSS ATS products
-Use them as one of these:
-1. **reference architecture**
-2. **selective code reuse source**
-3. **temporary accelerator / fork candidate**
-
-Do **not** blindly inherit another product’s data model, assumptions, or UX without checking fit against Recruit-OS requirements.
+### 4.4 Before every commit
+Agents must:
+1. determine the next version
+2. update `CHANGELOG.md`
+3. record the change under `Added`, `Changed`, `Fixed`, or `Removed`
+4. commit only after changelog is updated
 
 ---
 
-## If you are asked to scaffold code
+## 5. Documentation discipline
 
-Before creating implementation files, align to these rules:
+If you change the architecture, update the docs.
+Do not leave major decisions trapped in chat or code.
 
-### Domain model minimum
-Expect at least these core entities:
-- User
-- Team
-- Client
-- ClientContact
-- Vacancy
-- Candidate
-- Application
-- Interview
-- Document
-- Approval
-- Activity
-- EvidenceItem
-- WorkflowRun
-- WorkflowEvent
-- IntegrationAccount
+At minimum, update whichever file is affected:
+- `plan.md` — architecture and implementation shape
+- `BRD.md` — business requirements
+- `task.md` — work sequencing and execution list
+- `AGENTS.md` — source of truth for agent instructions
+- `CLAUDE.md` — generated mirror for Claude-oriented tooling
+- `GEMINI.md` — generated mirror for Gemini-oriented tooling
+- `CHANGELOG.md` — permanent change record
+- `open-source-ats.md` — ATS reuse/fork/buy analysis
+- `openclaw-mini-alt.md` — platform alternative analysis
 
-### V1 worker set
-- Vacancy Intake Extractor
-- JD Generator
-- Candidate Matcher
-- Submission Pack Generator
+If `AGENTS.md` changes, regenerate `CLAUDE.md` and `GEMINI.md` before commit.
 
-### V1 workflows
-- Vacancy workflow: Draft → Intake Review → Approved → JD Ready → Posted → Sourcing → Screening → Shortlist → Submitted → Closed
-- Application workflow: New → Contacted → Responded → Screened → Assessed → Interviewed → Shortlisted → Submitted → Offer → Placed / Rejected / Dropped
+If deeper design work appears, create docs under `docs/` rather than stuffing everything into chat.
 
 ---
 
-## Documentation discipline
+## 6. Git rules
 
-If you make major changes, update the relevant docs instead of leaving decisions trapped in code or chat.
+### 6.1 This repo is a real git repo
+Use git properly.
+Do not pretend changes are done without committing them.
 
-At minimum, update whichever of these is affected:
-- `plan.md` for architecture
-- `BRD.md` for business requirements
-- `task.md` for execution sequencing
-- `open-source-ats.md` for reuse/buy/fork findings
-- `AGENTS.md` for repo working rules
-- `CHANGELOG.md` for permanent change tracking and version bumps
-- `docs/*` for deeper technical design once created
+### 6.2 Commit hygiene
+Commits should be:
+- scoped
+- readable
+- tied to a changelog entry
+- not giant garbage dumps if avoidable
 
-## Changelog and versioning rule
-- Every meaningful repo change must be recorded in `CHANGELOG.md`
-- Patch version must bump by `0.0.1` for each committed change set
-- Do not commit major repo changes without updating the changelog first
-
----
-
-## What not to do
-
-- Don’t treat LLM output as authoritative system state.
-- Don’t build uncontrolled agent autonomy.
-- Don’t collapse candidate and application into one record.
-- Don’t make Manatal disappear in docs if transition still depends on it.
-- Don’t overfit the system to a generic ERP/HR suite.
-- Don’t skip auditability and approvals just to move faster.
-- Don’t invent missing business rules and pretend they were decided.
+### 6.3 Preferred commit style
+Use blunt commit messages, for example:
+- `Add repo governance files and changelog rules`
+- `Align BRD and task docs with owned portal architecture`
+- `Document OSS ATS evaluation and recommendation`
 
 ---
 
-## Practical instruction for future coding agents
+## 7. What agents should optimize for
 
-If asked to build:
-1. read `AGENTS.md` first
-2. then read `plan.md`
-3. then read `BRD.md`
-4. then read `task.md`
-5. then check `CHANGELOG.md`
-6. then check `open-source-ats.md` before reinventing obvious ATS features
-7. if making major structural decisions, document them in repo docs and update the changelog before commit
+Optimize for:
+- clarity
+- durability
+- auditability
+- grounded system design
+- future implementation usefulness
+
+Do **not** optimize for:
+- sounding clever
+- theatrical multi-agent complexity
+- speculative autonomy
+- vague architecture language
+- hiding uncertainty
+
+---
+
+## 8. What not to do
+
+- Don’t invent missing business decisions
+- Don’t treat LLM output as truth
+- Don’t remove Manatal from transition docs unless the migration plan actually changed
+- Don’t overfit the system to generic ERP/HR tools
+- Don’t create uncontrolled agent autonomy
+- Don’t make major repo changes without updating the changelog
+- Don’t commit without bumping the patch version in `CHANGELOG.md`
+
+---
+
+## 9. Practical default for future agents
+
+If asked to change this repo:
+1. read the governing docs first
+2. make the smallest coherent set of changes that solves the task
+3. update `CHANGELOG.md`
+4. if `AGENTS.md` changed, run `python scripts/sync-agent-mirrors.py`
+5. bump the patch version by `0.0.1`
+6. commit the change
+7. push if remote workflow is available and appropriate
+
+That is the default operating standard for this repository.
