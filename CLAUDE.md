@@ -10,7 +10,10 @@ This file tells coding agents how to work in this repo.
   - `task.md`
   - `open-source-ats.md`
 - No build/lint/test commands are defined yet because the implementation scaffold does not exist yet.
-- The folder is currently **not a git repo** unless that changes later.
+- The folder is now a **real git repo** and changes should be committed cleanly.
+- Repo governance now also depends on:
+  - `AGENTS.md`
+  - `CHANGELOG.md`
 
 ---
 
@@ -198,7 +201,14 @@ At minimum, update whichever of these is affected:
 - `BRD.md` for business requirements
 - `task.md` for execution sequencing
 - `open-source-ats.md` for reuse/buy/fork findings
+- `AGENTS.md` for repo working rules
+- `CHANGELOG.md` for permanent change tracking and version bumps
 - `docs/*` for deeper technical design once created
+
+## Changelog and versioning rule
+- Every meaningful repo change must be recorded in `CHANGELOG.md`
+- Patch version must bump by `0.0.1` for each committed change set
+- Do not commit major repo changes without updating the changelog first
 
 ---
 
@@ -217,8 +227,10 @@ At minimum, update whichever of these is affected:
 ## Practical instruction for future coding agents
 
 If asked to build:
-1. read `plan.md` first
-2. then read `BRD.md`
-3. then read `task.md`
-4. then check `open-source-ats.md` before reinventing obvious ATS features
-5. if making major structural decisions, document them in repo docs
+1. read `AGENTS.md` first
+2. then read `plan.md`
+3. then read `BRD.md`
+4. then read `task.md`
+5. then check `CHANGELOG.md`
+6. then check `open-source-ats.md` before reinventing obvious ATS features
+7. if making major structural decisions, document them in repo docs and update the changelog before commit
