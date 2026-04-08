@@ -17,7 +17,18 @@ This changelog follows a simplified **Keep a Changelog** style:
 - `Removed`
 
 ## Current version
-**0.0.3**
+**0.0.4**
+
+---
+
+## [0.0.4] - 2026-04-08
+
+### Changed
+- Rewrote `repo-structure.md` from a minimal folder sketch into a real target monorepo structure for Recruit-OS
+- Added package responsibilities, app boundaries, docs/infra/test guidance, and phased implementation structure rules
+
+### Fixed
+- Removed overly generic repo-structure guidance that was too shallow to drive actual implementation
 
 ---
 
